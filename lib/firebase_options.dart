@@ -25,7 +25,7 @@ class DefaultFirebaseOptions {
     appId: '1:306413881045:web:efcb6fbc881a801709445c',
     messagingSenderId: '306413881045',
     projectId: 'studytrack-1ea89',
-    authDomain: 'studytrack-1ea89.firebaseapp.com',
+    authDomain: 'study-trackapp.netlify.app',
     storageBucket: 'studytrack-1ea89.firebasestorage.app',
     measurementId: 'G-TTK8E606QW',
   );

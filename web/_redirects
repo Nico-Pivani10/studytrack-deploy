@@ -1,1 +1,7 @@
-/*    /index.html   200
+# Inicio de sesión con Google: Netlify reenvía estas rutas a Firebase
+# para que el login por redirección funcione en celulares.
+/__/auth/*      https://studytrack-1ea89.firebaseapp.com/__/auth/:splat      200
+/__/firebase/*  https://studytrack-1ea89.firebaseapp.com/__/firebase/:splat  200
+
+# App Flutter: cualquier otra ruta abre index.html
+/*              /index.html   200

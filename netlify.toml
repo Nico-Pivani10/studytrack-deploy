@@ -13,8 +13,4 @@
   """
   publish = "build/web"
 
-# Para que al recargar cualquier página no dé error 404
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+# Las redirecciones están en web/_redirects

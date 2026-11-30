@@ -63,6 +63,57 @@ class _LoginScreenState extends State<LoginScreen> {
   static Future<void>? _inicializacionGoogle;
 
   // =====================================================
+  // GOOGLE EN NAVEGADORES DE CELULAR (REDIRECCIÓN)
+  // =====================================================
+
+  bool get _esNavegadorMovil =>
+      kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
+  @override
+  void initState() {
+    super.initState();
+
+    if (kIsWeb) {
+      _completarLoginPorRedireccion();
+    }
+  }
+
+  // Cuando el usuario vuelve de Google, Firebase
+  // entrega el resultado acá.
+  Future<void> _completarLoginPorRedireccion() async {
+    try {
+      final resultado = await FirebaseAuth.instance.getRedirectResult();
+
+      if (resultado.user == null || !mounted) return;
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) abrirDashboard();
+      });
+    } on FirebaseAuthException catch (error) {
+      debugPrint(
+        'Error al volver de Google: '
+        '${error.code} - ${error.message}',
+      );
+
+      if (!mounted) return;
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        mostrarMensaje(
+          _t(
+            'Error de Firebase: ${error.code}',
+            'Erro do Firebase: ${error.code}',
+          ),
+        );
+      });
+    } catch (error) {
+      debugPrint('Error al volver de Google: $error');
+    }
+  }
+
+  // =====================================================
   // TRADUCCIONES
   // =====================================================
 
@@ -418,7 +469,28 @@ class _LoginScreenState extends State<LoginScreen> {
       if (kIsWeb) {
         final googleProvider = GoogleAuthProvider();
 
-        await FirebaseAuth.instance.signInWithPopup(googleProvider);
+        if (_esNavegadorMovil) {
+          // En celulares el popup suele cerrarse solo o ser
+          // bloqueado (error popup-closed-by-user). Usamos
+          // redirección: la página va a Google y vuelve.
+          // Al volver, initState() completa el inicio de sesión.
+          await FirebaseAuth.instance.signInWithRedirect(googleProvider);
+          return;
+        }
+
+        try {
+          await FirebaseAuth.instance.signInWithPopup(googleProvider);
+        } on FirebaseAuthException catch (error) {
+          // Si el navegador bloqueó o cerró el popup,
+          // probamos con redirección.
+          if (error.code == 'popup-blocked' ||
+              error.code == 'popup-closed-by-user' ||
+              error.code == 'cancelled-popup-request') {
+            await FirebaseAuth.instance.signInWithRedirect(googleProvider);
+            return;
+          }
+          rethrow;
+        }
 
         // ========================================
         // GOOGLE EN ANDROID
