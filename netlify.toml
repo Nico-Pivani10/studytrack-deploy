@@ -1,0 +1,20 @@
+# Configuración para desplegar StudyTrack (Flutter Web) en Netlify
+# conectando el repositorio de GitHub. Netlify no trae Flutter
+# instalado, así que el build lo descarga y compila la app.
+
+[build]
+  command = """
+    if [ ! -d "$HOME/flutter" ]; then
+      git clone https://github.com/flutter/flutter.git -b stable --depth 1 "$HOME/flutter"
+    fi
+    "$HOME/flutter/bin/flutter" config --enable-web
+    "$HOME/flutter/bin/flutter" pub get
+    "$HOME/flutter/bin/flutter" build web --release
+  """
+  publish = "build/web"
+
+# Para que al recargar cualquier página no dé error 404
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
